@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rencana Pengujian Penerimaan Pengguna (UAT) - Karima Syari</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                font-size: 11px;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-break-inside-avoid {
+                break-inside: avoid;
+            }
+            .shadow-sm, .shadow-md, .shadow-lg {
+                box-shadow: none !important;
+            }
+            .border {
+                border-color: #cbd5e1 !important;
+            }
+            textarea, input[type="text"], input[type="date"], select {
+                border: none !important;
+                background: transparent !important;
+                padding: 0 !important;
+                resize: none !important;
+            }
+            .module-content {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased pb-20">
+
+    <!-- Top Sticky Header & Progress Dashboard -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <!-- Title & Brand -->
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+                        KS
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                                Rencana Pengujian Penerimaan Pengguna (UAT)
+                            </h1>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                karima-laravel
+                            </span>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-0.5">
+                            Karima Syari E-Commerce &bull; End-to-End QA & Stakeholder Sign-Off
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Live Stats & Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3 justify-between lg:justify-end">
+                    <!-- Metrics Pill -->
+                    <div class="flex items-center gap-3 bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200 text-xs">
+                        <div class="flex items-center gap-1.5" title="Total Skenario">
+                            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+                            <span class="text-slate-600">Total:</span>
+                            <strong id="stat-total" class="text-slate-900 font-bold">0</strong>
+                        </div>
+                        <div class="h-3 w-px bg-slate-300"></div>
+                        <div class="flex items-center gap-1.5" title="Lulus Pengujian">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span class="text-slate-600">Pass:</span>
+                            <strong id="stat-pass" class="text-emerald-700 font-bold">0</strong>
+                        </div>
+                        <div class="h-3 w-px bg-slate-300"></div>
+                        <div class="flex items-center gap-1.5" title="Gagal Pengujian">
+                            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                            <span class="text-slate-600">Fail:</span>
+                            <strong id="stat-fail" class="text-rose-700 font-bold">0</strong>
+                        </div>
+                        <div class="h-3 w-px bg-slate-300"></div>
+                        <div class="flex items-center gap-1.5" title="Belum Diuji">
+                            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                            <span class="text-slate-600">Sisa:</span>
+                            <strong id="stat-pending" class="text-amber-700 font-bold">0</strong>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex items-center gap-2 no-print">
+                        <button onclick="exportReportJSON()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition shadow-sm" title="Simpan hasil pengujian ke file JSON">
+                            <i class="fa-solid fa-download text-slate-500"></i>
+                            <span class="hidden sm:inline">Export JSON</span>
+                        </button>
+                        <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-700 text-white hover:bg-emerald-800 transition shadow-sm" title="Cetak atau Simpan sebagai PDF">
+                            <i class="fa-solid fa-print"></i>
+                            <span>Cetak / PDF</span>
+                        </button>
+                        <button onclick="openResetModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white text-rose-600 border border-rose-200 hover:bg-rose-50 transition" title="Reset seluruh status pengujian">
+                            <i class="fa-solid fa-rotate-left"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="mt-2.5 flex items-center gap-3">
+                <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden flex">
+                    <div id="bar-pass" class="bg-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
+                    <div id="bar-fail" class="bg-rose-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+                <span id="stat-percent" class="text-xs font-semibold text-slate-600 w-12 text-right">0%</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
+
+        <!-- Metadata & Tech Stack Card -->
+        <section class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                <div class="space-y-2">
+                    <div class="flex items-start gap-2">
+                        <span class="font-semibold text-slate-700 w-32 shrink-0">Aplikasi:</span>
+                        <span class="text-slate-800 font-medium">Karima Syari E-Commerce (<code class="px-1.5 py-0.5 bg-slate-100 rounded text-xs font-mono text-emerald-800">karima-laravel</code>)</span>
+                    </div>
+                    <div class="flex items-start gap-2">
+                        <span class="font-semibold text-slate-700 w-32 shrink-0">Lingkup Dokumen:</span>
+                        <span class="text-slate-600">Pengujian End-to-End berdasarkan inspeksi aktual kode repositori (<code class="text-xs bg-slate-100 px-1 rounded">routes/</code>, <code class="text-xs bg-slate-100 px-1 rounded">app/Http/Controllers/</code>, <code class="text-xs bg-slate-100 px-1 rounded">app/Services/</code>, <code class="text-xs bg-slate-100 px-1 rounded">app/Filament/</code>, <code class="text-xs bg-slate-100 px-1 rounded">app/Listeners/</code>, <code class="text-xs bg-slate-100 px-1 rounded">database/migrations/</code>, <code class="text-xs bg-slate-100 px-1 rounded">resources/js/</code>).</span>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <span class="font-semibold text-slate-700 block">Technology Stack & Integrasi:</span>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-red-50 text-red-700 border border-red-200">Laravel 12</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-sky-50 text-sky-700 border border-sky-200">Inertia.js + React</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">Filament Admin Panel</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">RajaOngkir (Komerce)</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Brevo (Email)</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-green-50 text-green-700 border border-green-200">Fonnte (WhatsApp)</span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-orange-50 text-orange-700 border border-orange-200">Cloudflare R2 / Local Storage</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 1: Skenario Pengujian per Modul -->
+        <section class="space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">1. Skenario Pengujian per Modul</h2>
+                    <p class="text-xs text-slate-500">Klik tombol Pass/Fail pada setiap baris untuk mencatat hasil pengujian secara real-time (tersimpan otomatis di browser).</p>
+                </div>
+
+                <!-- Filter & Search Controls -->
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <div class="relative flex-1 sm:flex-initial">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="search-input" onkeyup="filterTests()" placeholder="Cari ID, skenario, data uji..." class="w-full sm:w-64 pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500">
+                    </div>
+                    <select id="filter-module" onchange="filterTests()" class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua Modul (7)</option>
+                        <option value="MOD-1">Modul 1: Katalog & Pencarian</option>
+                        <option value="MOD-2">Modul 2: Keranjang Belanja</option>
+                        <option value="MOD-3">Modul 3: Checkout & Pengiriman</option>
+                        <option value="MOD-4">Modul 4: Guest & Order Tracking</option>
+                        <option value="MOD-5">Modul 5: Notifikasi Transaksional</option>
+                        <option value="MOD-6">Modul 6: Autentikasi & Akun</option>
+                        <option value="MOD-7">Modul 7: Panel Admin (Filament)</option>
+                    </select>
+                    <select id="filter-status" onchange="filterTests()" class="px-3 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="ALL">Semua Status</option>
+                        <option value="PASS">Pass</option>
+                        <option value="FAIL">Fail</option>
+                        <option value="PENDING">Belum Diuji</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Modules Container -->
+            <div id="modules-container" class="space-y-6">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+        <!-- Section 2: Checklist Kesiapan Go-Live -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside-avoid">
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-rocket"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">2. Checklist Kesiapan Go-Live (Sign-Off Criteria)</h2>
+                        <p class="text-xs text-slate-500">Seluruh poin wajib terpenuhi sebelum aplikasi dinyatakan siap produksi (Go-Live).</p>
+                    </div>
+                </div>
+                <span id="golive-counter" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700">0 / 9 Terpenuhi</span>
+            </div>
+            <div class="p-5 sm:p-6 space-y-3" id="golive-container">
+                <!-- Rendered via JS -->
+            </div>
+        </section>
+
+        <!-- Section 3: Lembar Persetujuan UAT (Sign-Off Table) -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-break-inside-avoid">
+            <div class="px-5 sm:px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-file-signature"></i>
+                </div>
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">3. Lembar Persetujuan UAT (Sign-Off Table)</h2>
+                    <p class="text-xs text-slate-500">Pengesahan hasil pengujian antara pihak Klien / Pemilik Bisnis dan Developer (Freelancer).</p>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                            <th class="py-3 px-4 w-56">Nama Tester</th>
+                            <th class="py-3 px-4 w-56">Peran</th>
+                            <th class="py-3 px-4 w-40">Tanggal</th>
+                            <th class="py-3 px-4 w-48">Keputusan</th>
+                            <th class="py-3 px-4">Catatan / Tanda Tangan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signoff-tbody" class="divide-y divide-slate-200 text-sm">
+                        <!-- Rendered via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900">Reset Seluruh Data UAT?</h3>
+            </div>
+            <p class="text-sm text-slate-600 mb-6">
+                Tindakan ini akan menghapus seluruh status <strong>Pass/Fail</strong>, catatan tester, checklist Go-Live, dan data tabel Sign-Off yang tersimpan di browser ini.
+            </p>
+            <div class="flex items-center justify-end gap-3">
+                <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                    Batal
+                </button>
+                <button onclick="confirmResetAll()" class="px-4 py-2 rounded-xl text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 transition">
+                    Ya, Reset Semua
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 no-print">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toast-message">Tersimpan</span>
+    </div>
+
+    <script>
+        /**
+         * DATA SUMBER UAT - KARIMA SYARI E-COMMERCE
+         */
+        const UAT_MODULES = [
+            {
+                id: "MOD-1",
+                title: "Modul 1: Katalog, Beranda & Pencarian Produk",
+                cases: [
+                    {
+                        id: "UAT-CAT-001",
+                        type: "Positif",
+                        scenario: "Pemuatan halaman Beranda & aset media (R2/Storage)",
+                        preconditions: "Terdapat Hero Banner, Promo Banner, Featured Collection, Produk aktif, Flash Sale/Artikel",
+                        steps: ["1. Buka URL <code>/id</code> (dan <code>/en</code>).", "2. Periksa hero banner (gambar/video desktop & mobile), promo banner, popup banner, koleksi unggulan, produk unggulan, dan artikel terbaru."],
+                        data: "Locale: <code>id</code> dan <code>en</code>",
+                        expected: "Seluruh elemen tampil tanpa gambar pecah (<em>broken image</em>), URL gambar/video mengarah ke R2 (<code>media.karimasyari.com</code>) atau <code>/storage/...</code>, serta teks mengikuti bahasa yang dipilih."
+                    },
+                    {
+                        id: "UAT-CAT-002",
+                        type: "Positif",
+                        scenario: "Daftar produk koleksi & filter kategori, warna, ukuran, harga",
+                        preconditions: "Terdapat produk aktif dengan varian warna, ukuran, dan harga bervariasi",
+                        steps: ["1. Buka <code>/id/collections/all</code> atau <code>/id/collections/{slug}</code>.", "2. Pilih filter warna, ukuran, dan isi <code>min_price</code> / <code>max_price</code>.", "3. Ubah urutan (<em>sort</em>) ke <code>price_asc</code> dan <code>price_desc</code>."],
+                        data: "<code>colors</code>, <code>sizes</code>, <code>min_price=100000</code>, <code>max_price=500000</code>, <code>sort=price_asc</code>",
+                        expected: "Daftar produk terfilter sesuai kombinasi warna, ukuran, dan rentang harga. Urutan harga tampil sesuai pilihan (<code>Termurah</code> / <code>Termahal</code> / <code>Terbaru</code>)."
+                    },
+                    {
+                        id: "UAT-CAT-003",
+                        type: "Positif",
+                        scenario: "Halaman Produk Pilihan (/highlights) & Flash Sale (/flash-sale)",
+                        preconditions: "Ada produk <code>is_featured = true</code> dan promosi Flash Sale aktif/mendatang",
+                        steps: ["1. Buka <code>/id/highlights</code>.", "2. Buka <code>/id/flash-sale</code>.", "3. Periksa timer hitung mundur dan sisa kuota promo."],
+                        data: "Route <code>/id/highlights</code> dan <code>/id/flash-sale</code>",
+                        expected: "Halaman Highlights menampilkan produk unggulan. Halaman Flash Sale menampilkan sesi aktif beserta harga diskon, badge, countdown, dan sesi mendatang (jika ada)."
+                    },
+                    {
+                        id: "UAT-CAT-004",
+                        type: "Positif",
+                        scenario: "Pencarian produk berdasarkan nama, slug, dan SKU varian",
+                        preconditions: "Produk dan varian aktif tersedia di database",
+                        steps: ["1. Buka <code>/id/search</code>.", "2. Cari menggunakan sebagian nama produk.", "3. Ulangi pencarian menggunakan SKU varian spesifik."],
+                        data: "<code>q=gamis</code>, <code>q=KRM-001</code>",
+                        expected: "Menampilkan maksimal 36 produk yang cocok dengan nama, slug, atau SKU varian."
+                    },
+                    {
+                        id: "UAT-CAT-005",
+                        type: "Negatif",
+                        scenario: "Pencarian produk dengan kata kunci tidak ditemukan / kosong",
+                        preconditions: "Halaman <code>/id/search</code> terbuka",
+                        steps: ["1. Cari dengan kata kunci acak yang tidak ada di katalog.", "2. Akses <code>/id/search</code> tanpa parameter <code>q</code>."],
+                        data: "<code>q=xyznotfound999</code>, <code>q=</code>",
+                        expected: "Tidak terjadi error server (500); menampilkan daftar kosong / status tidak ada hasil yang cocok."
+                    },
+                    {
+                        id: "UAT-CAT-006",
+                        type: "Positif",
+                        scenario: "Detail produk, pemilihan varian (warna/ukuran), dan stok",
+                        preconditions: "Produk memiliki >= 2 varian dengan stok berbeda",
+                        steps: ["1. Buka <code>/id/products/{slug}</code>.", "2. Klik opsi warna/ukuran (swatch / variant image / pill).", "3. Periksa harga, galeri foto, bahan, Size Guide, dan produk terkait."],
+                        data: "Produk multi-varian",
+                        expected: "Harga, gambar varian, status stok (<code>in_stock</code> / <code>is_low_stock</code>), dan SKU berubah dinamis sesuai varian yang dipilih. Size Guide modal dapat dibuka."
+                    },
+                    {
+                        id: "UAT-CAT-007",
+                        type: "Edge Case",
+                        scenario: "Varian dengan track_inventory = false vs stok habis (0)",
+                        preconditions: "Ada varian stok <code>0</code> (<code>track_inventory = true</code>) dan varian <code>track_inventory = false</code>",
+                        steps: ["1. Pilih varian stok <code>0</code> (<code>track_inventory = true</code>).", "2. Pilih varian dengan <code>track_inventory = false</code>."],
+                        data: "Varian stok 0 & varian non-tracked",
+                        expected: "Varian stok 0 (<code>track_inventory = true</code>) ditandai habis dan tombol tambah ke keranjang nonaktif. Varian <code>track_inventory = false</code> tetap dapat dibeli."
+                    },
+                    {
+                        id: "UAT-CAT-008",
+                        type: "Positif",
+                        scenario: "Pengiriman ulasan produk oleh pelanggan terverifikasi",
+                        preconditions: "User login dan memenuhi syarat ulasan (<code>ProductReviewService</code>)",
+                        steps: ["1. Buka detail produk sebagai user login.", "2. Isi rating, ringkasan, dan isi ulasan lalu kirim (<code>POST /api/reviews</code>)."],
+                        data: "<code>rating=5</code>, <code>summary</code>, <code>body</code>",
+                        expected: "Ulasan tersimpan dengan pesan menunggu moderasi; belum tampil di publik sebelum disetujui admin."
+                    }
+                ]
+            },
+            {
+                id: "MOD-2",
+                title: "Modul 2: Keranjang Belanja (Cart)",
+                cases: [
+                    {
+                        id: "UAT-CRT-001",
+                        type: "Positif",
+                        scenario: "Tambah item ke keranjang dari halaman produk",
+                        preconditions: "Produk & varian aktif dengan stok >= 5",
+                        steps: ["1. Pilih varian pada <code>/id/products/{slug}</code>.", "2. Isi kuantitas <code>2</code> dan klik Tambah ke Keranjang (<code>POST /api/cart/items</code>)."],
+                        data: "<code>variant_id</code>, <code>quantity=2</code>",
+                        expected: "Item masuk ke keranjang, Cart Drawer terbuka otomatis (<code>cart_added</code>), badge jumlah item di header bertambah."
+                    },
+                    {
+                        id: "UAT-CRT-002",
+                        type: "Positif",
+                        scenario: "Ubah kuantitas dan hapus item di Keranjang",
+                        preconditions: "Keranjang berisi minimal 1 item",
+                        steps: ["1. Buka <code>/id/cart</code> atau Cart Drawer.", "2. Tambah kuantitas menjadi <code>3</code> (<code>PATCH /api/cart/items/{id}</code>).", "3. Ubah kuantitas menjadi <code>0</code> atau klik Hapus (<code>DELETE /api/cart/items/{id}</code>)."],
+                        data: "<code>quantity=3</code>, lalu <code>quantity=0</code>",
+                        expected: "Subtotal, total diskon, estimasi pajak (<code>TaxService</code>), berat total, dan grand total terhitung ulang secara akurat. Item terhapus saat qty 0 atau klik hapus."
+                    },
+                    {
+                        id: "UAT-CRT-003",
+                        type: "Negatif",
+                        scenario: "Validasi batas stok saat tambah/ubah kuantitas",
+                        preconditions: "Varian memiliki <code>stock_on_hand = 2</code> (<code>track_inventory = true</code>)",
+                        steps: ["1. Coba tambah item sebanyak <code>3</code> ke keranjang.", "2. Atau tambah <code>2</code>, lalu ubah kuantitas di keranjang menjadi <code>3</code>."],
+                        data: "<code>quantity=3</code> (stok tersedia 2)",
+                        expected: "Sistem menolak dengan pesan error <code>\"Insufficient stock for SKU ...\"</code> dan kuantitas tidak melebihi stok."
+                    },
+                    {
+                        id: "UAT-CRT-004",
+                        type: "Negatif",
+                        scenario: "Validasi batas kuantitas maksimum input (max:99) & varian nonaktif",
+                        preconditions: "Ada varian nonaktif (<code>is_enabled = false</code>) atau stok > 100",
+                        steps: ["1. Kirim <code>quantity=100</code> ke <code>/api/cart/items</code>.", "2. Coba tambahkan <code>variant_id</code> yang <code>is_enabled = false</code>."],
+                        data: "<code>quantity=100</code>, varian nonaktif",
+                        expected: "Validasi menolak <code>quantity > 99</code>. Varian nonaktif ditolak dengan pesan <code>\"Product variant is not available.\"</code>"
+                    },
+                    {
+                        id: "UAT-CRT-005",
+                        type: "Positif",
+                        scenario: "Penerapan & penghapusan kode kupon promo",
+                        preconditions: "Tersedia kupon aktif di <code>Promotion</code>",
+                        steps: ["1. Buka <code>/id/cart</code>.", "2. Masukkan kode kupon valid dan klik Terapkan (<code>POST /api/cart/coupon</code>).", "3. Klik Hapus Kupon (<code>DELETE /api/cart/coupon</code>)."],
+                        data: "<code>coupon_code</code> valid",
+                        expected: "Kupon diterapkan, rincian diskon produk/pesanan/ongkir tampil. Saat dihapus, total kembali normal."
+                    },
+                    {
+                        id: "UAT-CRT-006",
+                        type: "Negatif",
+                        scenario: "Penerapan kode kupon tidak valid / kedaluwarsa / di bawah min. belanja",
+                        preconditions: "Subtotal keranjang di bawah <code>min_order_amount</code> atau kode salah",
+                        steps: ["1. Masukkan kode kupon salah atau kupon yang belum memenuhi minimum belanja.", "2. Klik Terapkan."],
+                        data: "<code>coupon_code=\"SALAH123\"</code>",
+                        expected: "Kupon ditolak dengan pesan error spesifik dan diskon tidak diterapkan."
+                    },
+                    {
+                        id: "UAT-CRT-007",
+                        type: "Edge Case",
+                        scenario: "Persistensi keranjang Guest vs Login",
+                        preconditions: "Browser belum login, lalu user login",
+                        steps: ["1. Sebagai guest, tambahkan 1 item ke keranjang (tersimpan di <code>karima_cart_token</code>).", "2. Refresh halaman.", "3. Lakukan login ke akun pelanggan."],
+                        data: "Session guest + akun pelanggan",
+                        expected: "Saat refresh sebagai guest, keranjang tetap ada. Saat login, keranjang yang aktif adalah keranjang milik <code>user_id</code> (keranjang guest tidak otomatis ter-merge)."
+                    }
+                ]
+            },
+            {
+                id: "MOD-3",
+                title: "Modul 3: Checkout & Pengiriman",
+                cases: [
+                    {
+                        id: "UAT-CHK-001",
+                        type: "Negatif",
+                        scenario: "Akses halaman checkout saat keranjang kosong",
+                        preconditions: "Keranjang kosong",
+                        steps: ["1. Akses langsung <code>/id/checkout</code>."],
+                        data: "Cart kosong",
+                        expected: "Pengguna otomatis diarahkan (<em>redirect</em>) ke <code>/id/cart</code>."
+                    },
+                    {
+                        id: "UAT-CHK-002",
+                        type: "Positif",
+                        scenario: "Pencarian wilayah tujuan & kalkulasi ongkos kirim RajaOngkir",
+                        preconditions: "Keranjang berisi item; API Key RajaOngkir aktif & kurir diaktifkan di Settings",
+                        steps: ["1. Di <code>/id/checkout</code>, ketik minimal 3 karakter pada kolom kota/kecamatan tujuan.", "2. Pilih salah satu destinasi.", "3. Periksa daftar layanan & tarif kurir yang muncul, lalu pilih satu layanan."],
+                        data: "Keyword: <code>\"Bandung\"</code> / <code>\"Jakarta Selatan\"</code>",
+                        expected: "Autocomplete destinasi tampil (<code>GET /api/rajaongkir/destinations</code>). Daftar layanan kurir beserta tarif dan ETD tampil (<code>POST /api/rajaongkir/cost</code>). Grand total langsung bertambah sesuai ongkir."
+                    },
+                    {
+                        id: "UAT-CHK-003",
+                        type: "Negatif",
+                        scenario: "Validasi form checkout tidak lengkap / format email salah",
+                        preconditions: "Keranjang berisi item",
+                        steps: ["1. Kosongkan field wajib (<code>customer_name</code>, <code>customer_phone</code>, <code>street_line1</code>, <code>city</code>, <code>postal_code</code>) atau isi email tidak valid.", "2. Klik Buat Pesanan tanpa memilih kurir/layanan."],
+                        data: "Email: <code>\"bukan-email\"</code>, kurir kosong",
+                        expected: "Form menampilkan pesan validasi pada field terkait; pesanan tidak dibuat."
+                    },
+                    {
+                        id: "UAT-CHK-004",
+                        type: "Positif",
+                        scenario: "Pembuatan pesanan (Transfer Bank) & pengurangan stok",
+                        preconditions: "Form alamat lengkap & layanan pengiriman terpilih",
+                        steps: ["1. Lengkapi data penerima, alamat, dan pilih layanan kurir.", "2. Klik Buat Pesanan (<code>POST /id/checkout</code>)."],
+                        data: "Data pelanggan & alamat valid",
+                        expected: "Pesanan terbuat dengan kode unik (<code>KRM-...</code>), status <code>awaiting_payment</code>, <code>payment_expires_at</code> terpasang (24 jam default, atau 30 menit jika item Flash Sale), stok varian berkurang, keranjang dikosongkan, redirect ke <code>/id/checkout/confirmation/{orderCode}</code>."
+                    },
+                    {
+                        id: "UAT-CHK-005",
+                        type: "Edge Case",
+                        scenario: "Pencegahan double-submit dengan idempotency_key",
+                        preconditions: "Halaman checkout siap dikirim",
+                        steps: ["1. Kirim request <code>POST /id/checkout</code> dua kali dengan <code>idempotency_key</code> yang sama pada sesi/user yang sama."],
+                        data: "<code>idempotency_key</code> UUID sama",
+                        expected: "Hanya 1 pesanan yang dibuat; request kedua mengembalikan pesanan yang sama tanpa memotong stok dua kali."
+                    },
+                    {
+                        id: "UAT-CHK-006",
+                        type: "Negatif",
+                        scenario: "Batas maksimal pesanan belum dibayar (MAX_ACTIVE_UNPAID_ORDERS = 3)",
+                        preconditions: "User/sesi/email tamu sudah memiliki 3 pesanan aktif <code>awaiting_payment</code>",
+                        steps: ["1. Tambahkan item baru ke keranjang.", "2. Isi checkout dengan akun/email/sesi yang sama lalu submit."],
+                        data: "3 order <code>awaiting_payment</code> aktif",
+                        expected: "Checkout ditolak dengan pesan: <em>\"Anda masih memiliki beberapa pesanan yang menunggu pembayaran...\"</em>"
+                    },
+                    {
+                        id: "UAT-CHK-007",
+                        type: "Positif",
+                        scenario: "Unggah bukti transfer valid",
+                        preconditions: "Pesanan berstatus <code>awaiting_payment</code> dan belum kedaluwarsa",
+                        steps: ["1. Buka halaman konfirmasi pesanan.", "2. Unggah file gambar/PDF bukti transfer <= 5 MB (<code>POST .../receipt</code>)."],
+                        data: "File <code>bukti.jpg</code> (1 MB)",
+                        expected: "Status pesanan berubah menjadi <code>payment_submitted</code>, redirect ke <code>/id/checkout/success/{orderCode}</code>, dan tautan pratinjau bukti transfer muncul."
+                    },
+                    {
+                        id: "UAT-CHK-008",
+                        type: "Negatif",
+                        scenario: "Unggah bukti transfer gagal (format/ukuran salah, kedaluwarsa, atau > 3x)",
+                        preconditions: "Pesanan <code>awaiting_payment</code>",
+                        steps: ["1. Unggah file <code>.exe</code>/<code>.txt</code> atau > 5 MB.", "2. Coba unggah saat <code>payment_expires_at</code> + grace period sudah lewat.", "3. Setelah ditolak admin 3 kali, coba unggah ke-4 kali."],
+                        data: "File > 5 MB / <code>.txt</code> / order expired",
+                        expected: "Sistem menolak unggahan dengan pesan validasi atau error domain yang sesuai; status tetap <code>awaiting_payment</code>."
+                    },
+                    {
+                        id: "UAT-CHK-009",
+                        type: "Positif",
+                        scenario: "Pembatalan pesanan & konfirmasi terima barang oleh pelanggan",
+                        preconditions: "Order A: <code>awaiting_payment</code>; Order B: <code>shipped</code>",
+                        steps: ["1. Pada Order A, klik Batalkan Pesanan.", "2. Pada Order B, klik Konfirmasi Pesanan Diterima."],
+                        data: "Order A & Order B milik user/sesi",
+                        expected: "Order A menjadi <code>cancelled</code> dan stok varian kembali ke gudang. Order B menjadi <code>delivered</code> dan timestamp <code>delivered_at</code> tercatat."
+                    }
+                ]
+            },
+            {
+                id: "MOD-4",
+                title: "Modul 4: Guest Checkout & Order Tracking (Pelacakan Pesanan)",
+                cases: [
+                    {
+                        id: "UAT-TRK-001",
+                        type: "Positif",
+                        scenario: "Guest checkout membuat shadow account & menyimpan referensi sesi",
+                        preconditions: "Email belum pernah terdaftar di tabel <code>users</code>",
+                        steps: ["1. Lakukan checkout tanpa login menggunakan email baru.", "2. Periksa tabel <code>users</code> dan <code>orders</code> serta halaman konfirmasi di sesi yang sama."],
+                        data: "Email baru: <code>tamu@contoh.com</code>",
+                        expected: "User baru terbuat dengan <code>has_password = false</code>; <code>orders.session_id</code> terisi; halaman konfirmasi langsung dapat diakses pada browser yang sama."
+                    },
+                    {
+                        id: "UAT-TRK-002",
+                        type: "Positif",
+                        scenario: "Akses konfirmasi guest dari sesi berbeda -> diarahkan ke Lacak Pesanan",
+                        preconditions: "Pesanan tamu sudah ada; buka browser incognito / sesi baru",
+                        steps: ["1. Buka <code>/id/checkout/confirmation/{orderCode}</code> di browser incognito.", "2. Periksa redirect dan prefilled kode pesanan."],
+                        data: "URL konfirmasi di sesi baru",
+                        expected: "Redirect ke <code>/id/track-order?code={orderCode}</code> dengan pesan agar mengonfirmasi kode pesanan dan email."
+                    },
+                    {
+                        id: "UAT-TRK-003",
+                        type: "Positif",
+                        scenario: "Pelacakan pesanan tamu dengan Kode Pesanan + Email",
+                        preconditions: "Berada di <code>/id/track-order</code> pada sesi baru",
+                        steps: ["1. Masukkan <code>order_code</code> (huruf besar/kecil) dan <code>email</code> yang sesuai.", "2. Klik Buka Pesanan (<code>POST /id/track-order</code>)."],
+                        data: "<code>order_code</code>, <code>email</code> tamu",
+                        expected: "Session di-regenerate, ID order tersimpan di <code>tracked_order_ids</code>, dan pengguna diarahkan ke <code>/id/checkout/confirmation/{orderCode}</code> dengan akses penuh pemilik."
+                    },
+                    {
+                        id: "UAT-TRK-004",
+                        type: "Negatif",
+                        scenario: "Lookup pesanan tamu gagal (email salah / kode milik akun berpassword)",
+                        preconditions: "Terdapat order tamu dan order milik user berpassword (<code>has_password = true</code>)",
+                        steps: ["1. Masukkan kode order tamu dengan email yang salah.", "2. Masukkan kode order & email milik akun berpassword."],
+                        data: "Email salah; atau akun berpassword",
+                        expected: "Keduanya ditolak dengan satu pesan error generik (<em>\"Tidak ada pesanan tamu yang cocok...\"</em>) tanpa membocorkan apakah kode pesanan ada atau tidak."
+                    },
+                    {
+                        id: "UAT-TRK-005",
+                        type: "Positif",
+                        scenario: "Penyensoran PII pada Signed URL tanpa kepemilikan sesi",
+                        preconditions: "Memiliki signed URL halaman konfirmasi (atau uji tanpa session/auth)",
+                        steps: ["1. Buka halaman konfirmasi menggunakan signed URL valid tanpa session pemilik & tanpa login."],
+                        data: "Signed URL valid",
+                        expected: "Halaman dapat dibuka (<code>200 OK</code>), status & item pesanan tampil, namun <code>customer_name</code>, <code>customer_email</code>, <code>customer_phone</code>, <code>shipping_address</code>, <code>payment_receipt_url</code> disensor (<code>null</code>) dan tombol aksi disembunyikan."
+                    },
+                    {
+                        id: "UAT-TRK-006",
+                        type: "Positif / Negatif",
+                        scenario: "Unduh bukti transfer via Signed URL (/payment-receipts/{order})",
+                        preconditions: "Pesanan sudah memiliki file bukti transfer",
+                        steps: ["1. Akses <code>/payment-receipts/{order}?signature=...&hash=...</code> yang valid.", "2. Coba ubah parameter <code>hash</code> atau akses tanpa signature."],
+                        data: "Signed URL valid vs URL dimodifikasi",
+                        expected: "URL valid mengunduh/menampilkan file bukti transfer. URL dengan signature/hash tidak valid mengembalikan <code>403 Forbidden</code>."
+                    }
+                ]
+            },
+            {
+                id: "MOD-5",
+                title: "Modul 5: Notifikasi Transaksional (Brevo Email & Fonnte WhatsApp)",
+                cases: [
+                    {
+                        id: "UAT-NTF-001",
+                        type: "Positif",
+                        scenario: "Email konfirmasi pesanan & aktivasi akun guest (OrderPlaced)",
+                        preconditions: "Queue worker berjalan; mailer Brevo/SMTP terkonfigurasi",
+                        steps: ["1. Buat pesanan baru sebagai guest (email baru) dan sebagai member.", "2. Periksa kotak masuk email pelanggan."],
+                        data: "Email pelanggan valid",
+                        expected: "Email <code>AwaitingPaymentMail</code> diterima pelanggan berisi rincian pesanan, instruksi transfer bank, dan batas waktu bayar. Untuk guest baru, tersedia tautan aktivasi/set password."
+                    },
+                    {
+                        id: "UAT-NTF-002",
+                        type: "Positif",
+                        scenario: "Email & WhatsApp Fonnte ke Admin saat bukti transfer diunggah",
+                        preconditions: "<code>whatsapp_notifications_enabled = true</code>, <code>admin_whatsapp</code>, <code>WHATSAPP_API_TOKEN</code>, dan <code>admin_email</code> terisi",
+                        steps: ["1. Pelanggan mengunggah bukti transfer.", "2. Periksa email admin dan WhatsApp admin."],
+                        data: "No. WA admin aktif",
+                        expected: "Admin menerima email <code>AdminPaymentReceiptMail</code> dan pesan WhatsApp dari Fonnte berisi kode order, nama, no. HP, total tagihan, dan link <code>/admin</code>. (Pelanggan tidak menerima WA)."
+                    },
+                    {
+                        id: "UAT-NTF-003",
+                        type: "Edge Case",
+                        scenario: "Toggle WhatsApp nonaktif di SiteSettingsPage",
+                        preconditions: "<code>whatsapp_notifications_enabled = false</code>",
+                        steps: ["1. Nonaktifkan notifikasi WhatsApp di Pengaturan Situs Admin.", "2. Pelanggan mengunggah bukti transfer."],
+                        data: "<code>whatsapp_notifications_enabled = false</code>",
+                        expected: "<code>SendAdminPaymentReceiptWhatsApp</code> melewati pengiriman WA tanpa error; email admin tetap terkirim."
+                    },
+                    {
+                        id: "UAT-NTF-004",
+                        type: "Positif",
+                        scenario: "Email perubahan status pesanan (Ditolak, Lunas, Dikirim, Selesai, Batal)",
+                        preconditions: "Admin melakukan transisi status di Panel Admin",
+                        steps: ["1. Admin Tolak Bukti -> cek email.", "2. Admin Verifikasi Lunas -> cek email.", "3. Admin Kirim & Input Resi -> cek email.", "4. Admin/User Tandai Selesai -> cek email.", "5. Admin/User Batalkan -> cek email."],
+                        data: "Email pelanggan",
+                        expected: "Pelanggan menerima email sesuai status: <code>PaymentReceiptRejectedMail</code> (beserta alasan), <code>PaymentReceivedMail</code>, <code>OrderShippedMail</code> (beserta kurir & resi), <code>OrderDeliveredMail</code>, dan <code>OrderCancelledMail</code>."
+                    },
+                    {
+                        id: "UAT-NTF-005",
+                        type: "Positif",
+                        scenario: "Pengingat pembayaran otomatis (karima:send-payment-reminders)",
+                        preconditions: "Ada order <code>awaiting_payment</code> tanpa bukti yang mendekati <code>payment_expires_at</code>",
+                        steps: ["1. Jalankan <code>php artisan karima:send-payment-reminders</code>.", "2. Jalankan ulang perintah yang sama."],
+                        data: "Order mendekati jatuh tempo",
+                        expected: "Email <code>PaymentReminderMail</code> terkirim 1 kali dan <code>payment_reminder_sent_at</code> terisi. Eksekusi kedua tidak mengirim email duplikat (idempoten)."
+                    },
+                    {
+                        id: "UAT-NTF-006",
+                        type: "Positif",
+                        scenario: "Pembatalan otomatis order kedaluwarsa (karima:expire-unpaid-orders)",
+                        preconditions: "Ada order <code>awaiting_payment</code> tanpa bukti yang melewati <code>payment_expires_at + grace</code>",
+                        steps: ["1. Jalankan <code>php artisan karima:expire-unpaid-orders</code>."],
+                        data: "Order kedaluwarsa",
+                        expected: "Order berubah menjadi <code>cancelled</code>, stok varian otomatis dikembalikan, dan email pembatalan terkirim."
+                    }
+                ]
+            },
+            {
+                id: "MOD-6",
+                title: "Modul 6: Autentikasi & Akun Pelanggan",
+                cases: [
+                    {
+                        id: "UAT-ACC-001",
+                        type: "Positif",
+                        scenario: "Registrasi, Login, dan Logout pelanggan",
+                        preconditions: "Halaman <code>/register</code> dan <code>/login</code> dapat diakses",
+                        steps: ["1. Daftar akun baru di <code>/register</code>.", "2. Logout, lalu login kembali di <code>/login</code>.", "3. Coba akses <code>/id/sign-in</code> dan <code>/id/sign-up</code>."],
+                        data: "Nama, email unik, password kuat",
+                        expected: "Akun terbuat dengan role <code>Customer</code>, berhasil login, dan alias <code>/id/sign-in</code> / <code>/id/sign-up</code> mengarah ke <code>/login</code> / <code>/register</code>."
+                    },
+                    {
+                        id: "UAT-ACC-002",
+                        type: "Positif",
+                        scenario: "Lupa Password & Reset Password",
+                        preconditions: "Akun pelanggan terdaftar dengan email valid",
+                        steps: ["1. Buka <code>/forgot-password</code> dan kirim email reset.", "2. Buka link token dari email (<code>/reset-password/...</code>).", "3. Simpan password baru lalu login."],
+                        data: "Email terdaftar + password baru",
+                        expected: "Email reset terkirim, password berhasil diperbarui, dan user dapat login dengan password baru."
+                    },
+                    {
+                        id: "UAT-ACC-003",
+                        type: "Negatif",
+                        scenario: "Rate limiting pada login & lupa password",
+                        preconditions: "Halaman <code>/login</code>",
+                        steps: ["1. Lakukan percobaan login dengan password salah lebih dari 5 kali dalam 1 menit."],
+                        data: "Email valid + password salah 6x",
+                        expected: "Percobaan ke-6 diblokir sementara oleh throttle (<code>429</code> / pesan tunggu)."
+                    },
+                    {
+                        id: "UAT-ACC-004",
+                        type: "Positif",
+                        scenario: "Manajemen Profil, Ubah Email, dan Ubah Password",
+                        preconditions: "User sudah login di <code>/id/account</code>",
+                        steps: ["1. Ubah <code>first_name</code>, <code>last_name</code>, <code>phone</code>.", "2. Ubah email (masukkan <code>current_password</code>).", "3. Ubah password di tab keamanan/akun."],
+                        data: "Profil baru, email baru, password baru",
+                        expected: "Profil tersimpan; ubah email mereset <code>email_verified_at</code> dan mengirim ulang email verifikasi; ubah password me-logout sesi perangkat lain."
+                    },
+                    {
+                        id: "UAT-ACC-005",
+                        type: "Positif",
+                        scenario: "CRUD Buku Alamat & Set Alamat Utama",
+                        preconditions: "User sudah login di <code>/id/account</code>",
+                        steps: ["1. Tambah alamat baru (<code>POST .../addresses</code>).", "2. Edit alamat (<code>PATCH .../addresses/{id}</code>).", "3. Set sebagai alamat pengiriman/penagihan utama.", "4. Hapus alamat."],
+                        data: "Alamat lengkap valid",
+                        expected: "Alamat pertama otomatis menjadi default. Perubahan alamat utama dan penghapusan berjalan tanpa error (jika default dihapus, alamat lain otomatis menggantikan)."
+                    },
+                    {
+                        id: "UAT-ACC-006",
+                        type: "Positif",
+                        scenario: "Riwayat Pesanan (/id/account/history)",
+                        preconditions: "User memiliki minimal 1 pesanan",
+                        steps: ["1. Buka <code>/id/account/history</code>.", "2. Klik salah satu kode pesanan untuk melihat detail konfirmasi/status."],
+                        data: "User dengan histori order",
+                        expected: "Menampilkan daftar hingga 50 pesanan terbaru beserta status, total, no. resi, dan batas waktu bayar (untuk <code>awaiting_payment</code>)."
+                    },
+                    {
+                        id: "UAT-ACC-007",
+                        type: "Positif",
+                        scenario: "Tambah & Hapus Wishlist (/id/account/wishlist)",
+                        preconditions: "User sudah login",
+                        steps: ["1. Klik ikon wishlist pada halaman detail produk (<code>POST /api/wishlist/toggle</code>).", "2. Buka <code>/id/account/wishlist</code>.", "3. Toggle ulang untuk menghapus."],
+                        data: "<code>variant_id</code> aktif",
+                        expected: "Varian tersimpan di daftar wishlist beserta harga promo terkininya, dan terhapus saat di-toggle kembali."
+                    }
+                ]
+            },
+            {
+                id: "MOD-7",
+                title: "Modul 7: Panel Admin (Filament /admin)",
+                cases: [
+                    {
+                        id: "UAT-ADM-001",
+                        type: "Positif / Negatif",
+                        scenario: "Login Admin & Kontrol Akses RBAC",
+                        preconditions: "Tersedia akun Admin/Staf dan akun Customer",
+                        steps: ["1. Login dengan akun Customer di <code>/admin/login</code>.", "2. Login dengan akun Admin/Staf sesuai Role & Permission (<code>RoleResource</code>)."],
+                        data: "Akun Customer vs Akun Admin/Staf",
+                        expected: "Akun Customer ditolak masuk ke panel <code>/admin</code>. Akun Staf hanya melihat menu & aksi yang sesuai dengan permission-nya."
+                    },
+                    {
+                        id: "UAT-ADM-002",
+                        type: "Positif",
+                        scenario: "Manajemen Produk, Varian, & Aset Media",
+                        preconditions: "Login sebagai Admin dengan izin katalog",
+                        steps: ["1. Buat/edit produk di <code>ProductResource</code> beserta opsi warna/ukuran & varian.", "2. Unggah gambar produk (R2/public).", "3. Uji Export & Import katalog produk (<code>.xlsx</code> / <code>.csv</code>)."],
+                        data: "Data produk & file Excel/CSV",
+                        expected: "Produk dan matriks varian tersimpan; gambar tampil di storefront; export/import berjalan via queue job dan menghasilkan file unduhan signed."
+                    },
+                    {
+                        id: "UAT-ADM-003",
+                        type: "Positif",
+                        scenario: "Manajemen Inventori & Kartu Stok (InventoryResource & StockMovementResource)",
+                        preconditions: "Produk memiliki varian dengan <code>track_inventory = true</code>",
+                        steps: ["1. Buka menu Inventori (<code>InventoryResource</code>).", "2. Lakukan penyesuaian stok varian.", "3. Periksa menu Riwayat Mutasi Stok (<code>StockMovementResource</code>)."],
+                        data: "Penyesuaian stok (+10 / -2)",
+                        expected: "Nilai <code>stock_on_hand</code> berubah sesuai input dan mutasi tercatat rapi di <code>StockMovement</code> beserta aktor dan catatannya."
+                    },
+                    {
+                        id: "UAT-ADM-004",
+                        type: "Positif",
+                        scenario: "Verifikasi Lunas & Tolak Bukti Transfer pada Pesanan",
+                        preconditions: "Ada pesanan berstatus <code>payment_submitted</code>",
+                        steps: ["1. Buka pesanan di <code>OrderResource</code> -> <code>EditOrder</code>.", "2. Uji aksi <strong>Tolak Bukti Transfer</strong> (isi alasan & jam perpanjangan).", "3. Pada pesanan lain, uji aksi <strong>Verifikasi Lunas</strong>."],
+                        data: "Alasan penolakan, <code>extension_hours=24</code>",
+                        expected: "Tolak Bukti mengembalikan status ke <code>awaiting_payment</code>, menghapus path bukti lama, memperpanjang <code>payment_expires_at</code>, dan mengirim email. Verifikasi Lunas mengubah status ke <code>paid</code> dan mencatat <code>paid_at</code>."
+                    },
+                    {
+                        id: "UAT-ADM-005",
+                        type: "Positif",
+                        scenario: "Perpanjang Batas Bayar, Proses/Kemas, & Input Nomor Resi (markShipped)",
+                        preconditions: "Ada order <code>awaiting_payment</code> dan order <code>paid</code>",
+                        steps: ["1. Pada order <code>awaiting_payment</code>, klik <strong>Perpanjang Batas Bayar</strong>.", "2. Pada order <code>paid</code>, klik <strong>Mulai Proses / Kemas</strong> (<code>processing</code>).", "3. Klik <strong>Kirim & Input Resi</strong>, isi <code>shipping_tracking_number</code>, kurir, layanan."],
+                        data: "<code>additional_hours=24</code>, Resi: <code>JNE123456789</code>",
+                        expected: "Batas bayar bertambah; status berubah <code>paid</code> -> <code>processing</code> -> <code>shipped</code>; nomor resi tersimpan dan muncul di akun pelanggan serta email <code>OrderShippedMail</code>."
+                    },
+                    {
+                        id: "UAT-ADM-006",
+                        type: "Positif",
+                        scenario: "Tandai Selesai, Batalkan Pesanan, & Tandai Refund",
+                        preconditions: "Order <code>shipped</code>, order <code>processing</code>, dan order <code>cancelled</code>",
+                        steps: ["1. Klik <strong>Tandai Selesai</strong> pada order <code>shipped</code>.", "2. Klik <strong>Batalkan Pesanan</strong> pada order <code>processing</code>.", "3. Klik <strong>Tandai Dana Dikembalikan</strong> pada order <code>cancelled</code>."],
+                        data: "Alasan batal, catatan refund",
+                        expected: "Status bertransisi sesuai state machine (<code>delivered</code>, <code>cancelled</code> dengan stok kembali otomatis, <code>refunded</code>)."
+                    },
+                    {
+                        id: "UAT-ADM-007",
+                        type: "Positif",
+                        scenario: "Manajemen Konten (Artikel, Halaman CMS, Banner, Moderasi Ulasan)",
+                        preconditions: "Login sebagai Admin",
+                        steps: ["1. Buat/publikasikan artikel di <code>ArticleResource</code> (Content Builder).", "2. Edit halaman statis di <code>PageResource</code> & uji tombol Preview.", "3. Atur Hero/Promo/Popup Banner.", "4. Setujui/tolak ulasan di <code>ProductReviewResource</code>."],
+                        data: "Artikel, Halaman, Banner, Ulasan",
+                        expected: "Konten yang dipublikasikan langsung tampil di storefront; ulasan yang disetujui muncul di halaman produk terkait."
+                    },
+                    {
+                        id: "UAT-ADM-008",
+                        type: "Positif",
+                        scenario: "Pengaturan Situs & Kurir RajaOngkir (SiteSettingsPage & RajaOngkirShipping)",
+                        preconditions: "Login sebagai Admin",
+                        steps: ["1. Buka <code>SiteSettingsPage</code>, perbarui nomor WhatsApp admin, toggle WA, biaya pajak/PPN, dan maintenance mode.", "2. Buka <code>RajaOngkirShipping</code>, aktifkan/nonaktifkan kurir."],
+                        data: "Konfigurasi toko & kurir",
+                        expected: "Perubahan langsung berlaku di storefront (termasuk mode maintenance, kalkulasi PPN di cart/checkout, dan daftar kurir di checkout)."
+                    },
+                    {
+                        id: "UAT-ADM-009",
+                        type: "Positif",
+                        scenario: "Laporan Penjualan (SalesReportPage) & Export CSV",
+                        preconditions: "Terdapat pesanan dengan status pendapatan (<code>paid</code>, <code>processing</code>, <code>shipped</code>, <code>delivered</code>)",
+                        steps: ["1. Buka menu <strong>Laporan > Laporan Penjualan</strong>.", "2. Filter rentang tanggal, granularitas (Harian/Bulanan), dan status transaksi.", "3. Klik <strong>Export CSV</strong>."],
+                        data: "Rentang tanggal bulan berjalan",
+                        expected: "KPI (Total Pesanan, Omzet Bersih, Diskon, Ongkir, Pajak, AOV) dan Top Products tampil akurat. File <code>karima-sales-report-*.csv</code> berhasil diunduh."
+                    }
+                ]
+            }
+        ];
+
+        const GOLIVE_CHECKLIST = [
+            { id: "gl-1", category: "Kualitas Pengujian", text: "Seluruh Test Case Prioritas Tinggi (Checkout, Pembayaran, Stok, Guest Tracking, dan Admin Order Lifecycle) berstatus <strong>Pass</strong> tanpa bug kritikal (<em>Blocker</em> / <em>Critical</em>)." },
+            { id: "gl-2", category: "Integrasi Produksi", text: "API Key <strong>RajaOngkir (Komerce)</strong> produksi aktif dan <code>origin_id</code> gudang sudah sesuai." },
+            { id: "gl-3", category: "Integrasi Produksi", text: "Konfigurasi <strong>Brevo (SMTP/API)</strong> aktif dan email transaksional tidak masuk ke folder spam." },
+            { id: "gl-4", category: "Integrasi Produksi", text: "Token <strong>Fonnte (WhatsApp)</strong>, <code>admin_whatsapp</code>, dan toggle notifikasi sudah diuji dengan nomor admin produksi." },
+            { id: "gl-5", category: "Integrasi Produksi", text: "Storage <strong>Cloudflare R2</strong> (<code>FILESYSTEM_DISK=r2</code>) dapat diakses publik untuk katalog, sedangkan <code>receipt_disk</code> (<code>local</code> / private) tidak dapat diakses langsung tanpa Signed URL." },
+            { id: "gl-6", category: "Background Services", text: "<strong>Laravel Queue Worker</strong> (Supervisor/systemd) aktif untuk memproses antrean email, WhatsApp, dan import/export katalog." },
+            { id: "gl-7", category: "Background Services", text: "<strong>Laravel Scheduler</strong> (<code>cron</code>) aktif untuk menjalankan <code>karima:send-payment-reminders</code> dan <code>karima:expire-unpaid-orders</code>." },
+            { id: "gl-8", category: "Keamanan & Akses", text: "<code>APP_DEBUG=false</code>, <code>APP_ENV=production</code>, HTTPS aktif." },
+            { id: "gl-9", category: "Keamanan & Akses", text: "Akun admin/staf produksi sudah diatur dengan Role & Permission yang tepat (<code>SyncRbacCommand</code>), dan tidak ada akun uji coba tertinggal." }
+        ];
+
+        const DEFAULT_SIGNOFFS = [
+            { id: "so-1", name: "", role: "Client / Owner", date: "", decision: "", notes: "" },
+            { id: "so-2", name: "", role: "Developer / Freelancer", date: "", decision: "", notes: "" }
+        ];
+
+        /**
+         * STATE MANAGEMENT (LOCAL STORAGE)
+         */
+        const STORAGE_KEY = "karima_uat_state_v2";
+        let appState = {
+            testResults: {}, // { "UAT-CAT-001": { status: "PASS" | "FAIL" | "PENDING", note: "" } }
+            golive: {},      // { "gl-1": true/false }
+            signoffs: JSON.parse(JSON.stringify(DEFAULT_SIGNOFFS))
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    appState = {
+                        testResults: parsed.testResults || {},
+                        golive: parsed.golive || {},
+                        signoffs: Array.isArray(parsed.signoffs) && parsed.signoffs.length ? parsed.signoffs : JSON.parse(JSON.stringify(DEFAULT_SIGNOFFS))
+                    };
+                }
+            } catch (e) {
+                console.error("Gagal memuat state dari localStorage:", e);
+            }
+        }
+
+        function saveState(showNotify = false) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                if (showNotify) showToast("Perubahan tersimpan otomatis");
+            } catch (e) {
+                console.error("Gagal menyimpan state:", e);
+            }
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = msg;
+            toast.classList.remove("translate-y-20", "opacity-0");
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add("translate-y-20", "opacity-0");
+            }, 2200);
+        }
+
+        /**
+         * RENDERING FUNCTIONS
+         */
+        function getBadgeStyle(type) {
+            if (type.includes("Negatif") && type.includes("Positif")) {
+                return "bg-purple-50 text-purple-700 border-purple-200";
+            }
+            if (type.includes("Negatif")) {
+                return "bg-rose-50 text-rose-700 border-rose-200";
+            }
+            if (type.includes("Edge")) {
+                return "bg-amber-50 text-amber-800 border-amber-200";
+            }
+            return "bg-emerald-50 text-emerald-700 border-emerald-200";
+        }
+
+        function renderModules() {
+            const container = document.getElementById("modules-container");
+            container.innerHTML = UAT_MODULES.map(mod => {
+                return `
+                <div class="module-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden" data-module-id="${mod.id}">
+                    <div class="px-5 py-3.5 bg-slate-800 text-white flex items-center justify-between cursor-pointer" onclick="toggleSection('${mod.id}-body', '${mod.id}-icon')">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-layer-group text-emerald-400 text-sm"></i>
+                            <h3 class="text-sm sm:text-base font-bold">${mod.title}</h3>
+                            <span id="${mod.id}-badge" class="ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-200">
+                                0/${mod.cases.length} Pass
+                            </span>
+                        </div>
+                        <button type="button" class="text-slate-300 hover:text-white p-1 no-print">
+                            <i id="${mod.id}-icon" class="fa-solid fa-chevron-up transition-transform"></i>
+                        </button>
+                    </div>
+
+                    <div id="${mod.id}-body" class="module-content overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[980px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                                    <th class="py-3 px-3.5 w-28">ID</th>
+                                    <th class="py-3 px-3.5 w-56">Skenario Pengujian</th>
+                                    <th class="py-3 px-3.5 w-48">Prasyarat</th>
+                                    <th class="py-3 px-3.5 w-64">Langkah Pengujian</th>
+                                    <th class="py-3 px-3.5 w-40">Data Uji</th>
+                                    <th class="py-3 px-3.5 w-64">Hasil yang Diharapkan</th>
+                                    <th class="py-3 px-3.5 w-36 text-center">Status</th>
+                                    <th class="py-3 px-3.5 w-48">Catatan Tester</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200 text-xs">
+                                ${mod.cases.map(tc => {
+                                    const state = appState.testResults[tc.id] || { status: "PENDING", note: "" };
+                                    const rowBg = state.status === "PASS" ? "bg-emerald-50/30" : (state.status === "FAIL" ? "bg-rose-50/40" : "bg-white");
+                                    return `
+                                    <tr id="row-${tc.id}" class="test-row ${rowBg} hover:bg-slate-50/80 transition align-top" data-id="${tc.id}" data-status="${state.status}">
+                                        <td class="py-3.5 px-3.5 font-mono font-bold text-slate-800 whitespace-nowrap">
+                                            ${tc.id}
+                                            <div class="mt-1.5">
+                                                <span class="inline-block px-2 py-0.5 rounded text-[10px] font-semibold border ${getBadgeStyle(tc.type)}">
+                                                    ${tc.type}
+                                                </span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-3.5 font-semibold text-slate-900 leading-relaxed">
+                                            ${tc.scenario}
+                                        </td>
+                                        <td class="py-3.5 px-3.5 text-slate-600 leading-relaxed">
+                                            ${tc.preconditions}
+                                        </td>
+                                        <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed space-y-1">
+                                            ${tc.steps.map(s => `<div>${s}</div>`).join("")}
+                                        </td>
+                                        <td class="py-3.5 px-3.5 text-slate-600 leading-relaxed">
+                                            ${tc.data}
+                                        </td>
+                                        <td class="py-3.5 px-3.5 text-slate-700 leading-relaxed">
+                                            ${tc.expected}
+                                        </td>
+                                        <td class="py-3.5 px-3.5 text-center">
+                                            <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 no-print">
+                                                <button type="button" onclick="setTestStatus('${tc.id}', 'PASS')" id="btn-pass-${tc.id}"
+                                                    class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1 ${state.status === 'PASS' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-emerald-700'}">
+                                                    <i class="fa-solid fa-check"></i> Pass
+                                                </button>
+                                                <button type="button" onclick="setTestStatus('${tc.id}', 'FAIL')" id="btn-fail-${tc.id}"
+                                                    class="px-2.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1 ${state.status === 'FAIL' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-rose-700'}">
+                                                    <i class="fa-solid fa-xmark"></i> Fail
+                                                </button>
+                                            </div>
+                                            <!-- Print-only status badge -->
+                                            <div class="hidden print:block font-bold uppercase text-xs" id="print-status-${tc.id}">
+                                                ${state.status === 'PENDING' ? '[ ] Pass / [ ] Fail' : state.status}
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-3.5">
+                                            <textarea rows="2" placeholder="Tulis temuan / bukti..." onchange="setTestNote('${tc.id}', this.value)"
+                                                class="w-full text-xs p-2 rounded-lg border border-slate-200 bg-white/80 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 text-slate-700 placeholder:text-slate-400">${escapeHtml(state.note)}</textarea>
+                                        </td>
+                                    </tr>
+                                    `;
+                                }).join("")}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                `;
+            }).join("");
+        }
+
+        function renderGoLive() {
+            const container = document.getElementById("golive-container");
+            container.innerHTML = GOLIVE_CHECKLIST.map(item => {
+                const checked = !!appState.golive[item.id];
+                return `
+                <label class="flex items-start gap-3 p-3 rounded-xl border ${checked ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50/60 border-slate-200'} hover:border-emerald-300 cursor-pointer transition">
+                    <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleGoLive('${item.id}', this.checked)"
+                        class="mt-0.5 w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300 cursor-pointer">
+                    <div class="flex-1 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-slate-200/80 text-slate-700 mr-1.5">
+                            ${item.category}
+                        </span>
+                        <span>${item.text}</span>
+                    </div>
+                </label>
+                `;
+            }).join("");
+            updateGoLiveCounter();
+        }
+
+        function renderSignOff() {
+            const tbody = document.getElementById("signoff-tbody");
+            tbody.innerHTML = appState.signoffs.map((row, idx) => `
+                <tr class="hover:bg-slate-50/60">
+                    <td class="p-3">
+                        <input type="text" value="${escapeHtml(row.name)}" placeholder="Nama lengkap..." onchange="updateSignOff(${idx}, 'name', this.value)"
+                            class="w-full text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </td>
+                    <td class="p-3 font-medium text-slate-700 text-xs sm:text-sm">
+                        ${escapeHtml(row.role)}
+                    </td>
+                    <td class="p-3">
+                        <input type="date" value="${escapeHtml(row.date)}" onchange="updateSignOff(${idx}, 'date', this.value)"
+                            class="w-full text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </td>
+                    <td class="p-3">
+                        <select onchange="updateSignOff(${idx}, 'decision', this.value)"
+                            class="w-full text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium">
+                            <option value="" ${row.decision === "" ? "selected" : ""}>-- Pilih Keputusan --</option>
+                            <option value="Disetujui" ${row.decision === "Disetujui" ? "selected" : ""}>Disetujui (Approved)</option>
+                            <option value="Bersyarat" ${row.decision === "Bersyarat" ? "selected" : ""}>Disetujui Bersyarat</option>
+                            <option value="Ditolak" ${row.decision === "Ditolak" ? "selected" : ""}>Ditolak (Rejected)</option>
+                        </select>
+                    </td>
+                    <td class="p-3">
+                        <input type="text" value="${escapeHtml(row.notes)}" placeholder="Catatan persetujuan / paraf..." onchange="updateSignOff(${idx}, 'notes', this.value)"
+                            class="w-full text-xs sm:text-sm px-2.5 py-1.5 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        /**
+         * INTERACTION & METRICS LOGIC
+         */
+        function setTestStatus(id, clickedStatus) {
+            const current = appState.testResults[id]?.status || "PENDING";
+            // Toggle back to PENDING if clicking the already active status
+            const nextStatus = current === clickedStatus ? "PENDING" : clickedStatus;
+
+            if (!appState.testResults[id]) {
+                appState.testResults[id] = { status: nextStatus, note: "" };
+            } else {
+                appState.testResults[id].status = nextStatus;
+            }
+
+            // Update row UI directly without re-rendering whole table
+            const row = document.getElementById(`row-${id}`);
+            const btnPass = document.getElementById(`btn-pass-${id}`);
+            const btnFail = document.getElementById(`btn-fail-${id}`);
+            const printStatus = document.getElementById(`print-status-${id}`);
+
+            row.dataset.status = nextStatus;
+            row.classList.remove("bg-white", "bg-emerald-50/30", "bg-rose-50/40");
+            if (nextStatus === "PASS") row.classList.add("bg-emerald-50/30");
+            else if (nextStatus === "FAIL") row.classList.add("bg-rose-50/40");
+            else row.classList.add("bg-white");
+
+            btnPass.className = `px-2.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1 ${nextStatus === 'PASS' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:text-emerald-700'}`;
+            btnFail.className = `px-2.5 py-1.5 rounded-md text-xs font-semibold transition flex items-center gap-1 ${nextStatus === 'FAIL' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:text-rose-700'}`;
+            
+            if (printStatus) {
+                printStatus.textContent = nextStatus === "PENDING" ? "[ ] Pass / [ ] Fail" : nextStatus;
+            }
+
+            saveState(true);
+            updateDashboardStats();
+            filterTests();
+        }
+
+        function setTestNote(id, value) {
+            if (!appState.testResults[id]) {
+                appState.testResults[id] = { status: "PENDING", note: value };
+            } else {
+                appState.testResults[id].note = value;
+            }
+            saveState(true);
+        }
+
+        function toggleGoLive(id, checked) {
+            appState.golive[id] = checked;
+            saveState(true);
+            renderGoLive();
+        }
+
+        function updateSignOff(index, field, value) {
+            appState.signoffs[index][field] = value;
+            saveState(true);
+        }
+
+        function updateGoLiveCounter() {
+            const total = GOLIVE_CHECKLIST.length;
+            const done = GOLIVE_CHECKLIST.filter(i => !!appState.golive[i.id]).length;
+            const el = document.getElementById("golive-counter");
+            el.textContent = `${done} / ${total} Terpenuhi`;
+            if (done === total) {
+                el.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200";
+            } else {
+                el.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700";
+            }
+        }
+
+        function updateDashboardStats() {
+            let total = 0;
+            let pass = 0;
+            let fail = 0;
+
+            UAT_MODULES.forEach(mod => {
+                let modPass = 0;
+                mod.cases.forEach(tc => {
+                    total++;
+                    const st = appState.testResults[tc.id]?.status || "PENDING";
+                    if (st === "PASS") {
+                        pass++;
+                        modPass++;
+                    } else if (st === "FAIL") {
+                        fail++;
+                    }
+                });
+                const badge = document.getElementById(`${mod.id}-badge`);
+                if (badge) {
+                    badge.textContent = `${modPass}/${mod.cases.length} Pass`;
+                    if (modPass === mod.cases.length) {
+                        badge.className = "ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500 text-white";
+                    } else {
+                        badge.className = "ml-2 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700 text-slate-200";
+                    }
+                }
+            });
+
+            const pending = total - pass - fail;
+            const executedPct = total > 0 ? Math.round(((pass + fail) / total) * 100) : 0;
+            const passPct = total > 0 ? (pass / total) * 100 : 0;
+            const failPct = total > 0 ? (fail / total) * 100 : 0;
+
+            document.getElementById("stat-total").textContent = total;
+            document.getElementById("stat-pass").textContent = pass;
+            document.getElementById("stat-fail").textContent = fail;
+            document.getElementById("stat-pending").textContent = pending;
+            document.getElementById("stat-percent").textContent = `${executedPct}%`;
+            document.getElementById("bar-pass").style.width = `${passPct}%`;
+            document.getElementById("bar-fail").style.width = `${failPct}%`;
+        }
+
+        function filterTests() {
+            const query = document.getElementById("search-input").value.toLowerCase().trim();
+            const modFilter = document.getElementById("filter-module").value;
+            const statusFilter = document.getElementById("filter-status").value;
+
+            document.querySelectorAll(".module-card").forEach(card => {
+                const modId = card.dataset.moduleId;
+                const modMatches = (modFilter === "ALL" || modFilter === modId);
+                let visibleRows = 0;
+
+                card.querySelectorAll(".test-row").forEach(row => {
+                    const rowStatus = row.dataset.status;
+                    const textContent = row.textContent.toLowerCase();
+                    const noteVal = (row.querySelector("textarea")?.value || "").toLowerCase();
+
+                    const statusMatches = (statusFilter === "ALL" || statusFilter === rowStatus);
+                    const queryMatches = (!query || textContent.includes(query) || noteVal.includes(query));
+
+                    if (modMatches && statusMatches && queryMatches) {
+                        row.classList.remove("hidden");
+                        visibleRows++;
+                    } else {
+                        row.classList.add("hidden");
+                    }
+                });
+
+                if (modMatches && visibleRows > 0) {
+                    card.classList.remove("hidden");
+                } else {
+                    card.classList.add("hidden");
+                }
+            });
+        }
+
+        function toggleSection(bodyId, iconId) {
+            const body = document.getElementById(bodyId);
+            const icon = document.getElementById(iconId);
+            if (body.classList.contains("hidden")) {
+                body.classList.remove("hidden");
+                icon.classList.remove("rotate-180");
+            } else {
+                body.classList.add("hidden");
+                icon.classList.add("rotate-180");
+            }
+        }
+
+        function exportReportJSON() {
+            const payload = {
+                application: "Karima Syari E-Commerce (karima-laravel)",
+                exported_at: new Date().toISOString(),
+                summary: {
+                    total: document.getElementById("stat-total").textContent,
+                    pass: document.getElementById("stat-pass").textContent,
+                    fail: document.getElementById("stat-fail").textContent,
+                    pending: document.getElementById("stat-pending").textContent
+                },
+                results: appState.testResults,
+                golive_checklist: appState.golive,
+                signoffs: appState.signoffs
+            };
+
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `UAT-Report-Karima-Syari-${new Date().toISOString().slice(0, 10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast("Laporan UAT (JSON) berhasil diunduh");
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById("reset-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById("reset-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function confirmResetAll() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = {
+                testResults: {},
+                golive: {},
+                signoffs: JSON.parse(JSON.stringify(DEFAULT_SIGNOFFS))
+            };
+            closeResetModal();
+            renderModules();
+            renderGoLive();
+            renderSignOff();
+            updateDashboardStats();
+            filterTests();
+            showToast("Seluruh data UAT berhasil di-reset");
+        }
+
+        function escapeHtml(str) {
+            if (!str) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // Initialize App
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            renderModules();
+            renderGoLive();
+            renderSignOff();
+            updateDashboardStats();
+        });
+    </script>
+</body>
+</html>
